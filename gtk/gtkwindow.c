@@ -32,6 +32,7 @@
 #include <limits.h>
 
 #include "gtkprivate.h"
+#include "gtkqtfiledialog.h"
 #include "gtkwindowprivate.h"
 #include "gtkaccelgroupprivate.h"
 #include "gtkbindings.h"
@@ -10579,6 +10580,9 @@ gtk_window_present_with_time (GtkWindow *window,
   GdkWindow *gdk_window;
 
   g_return_if_fail (GTK_IS_WINDOW (window));
+
+  if (_gtk_qt_file_dialog_present (window))
+    return;
 
   priv = window->priv;
   widget = GTK_WIDGET (window);

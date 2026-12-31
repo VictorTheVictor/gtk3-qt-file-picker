@@ -281,6 +281,7 @@ gtk_sources = files(
   'gtkpixelcache.c',
   'gtkpopover.c',
   'gtkpopovermenu.c',
+  'gtkqtfiledialog.c',
   'gtkradiobutton.c',
   'gtkradiomenuitem.c',
   'gtkradiotoolbutton.c',

@@ -69,6 +69,7 @@
 #include <gdk-pixbuf/gdk-pixbuf.h>
 
 #include "gtkfilefilterprivate.h"
+#include "gtkqtfiledialog.h"
 #include "gtkbuildable.h"
 #include "gtkbuilderprivate.h"
 #include "gtkintl.h"
@@ -909,4 +910,44 @@ gtk_file_filter_new_from_gvariant (GVariant *variant)
   g_variant_iter_free (iter);
 
   return filter;
+}
+
+gchar **
+_gtk_file_filter_describe (GtkFileFilter *filter)
+{
+  GPtrArray *rules = g_ptr_array_new ();
+  GSList *l, *f;
+
+  for (l = filter->rules; l; l = l->next)
+    {
+      FilterRule *rule = l->data;
+
+      switch (rule->type)
+        {
+        case FILTER_RULE_PATTERN:
+          g_ptr_array_add (rules, g_strconcat ("g", rule->u.pattern, NULL));
+          break;
+        case FILTER_RULE_MIME_TYPE:
+          g_ptr_array_add (rules, g_strconcat ("m", rule->u.mime_type, NULL));
+          break;
+        case FILTER_RULE_PIXBUF_FORMATS:
+          for (f = rule->u.pixbuf_formats; f; f = f->next)
+            {
+              gchar **types = gdk_pixbuf_format_get_mime_types (f->data);
+              gint i;
+
+              for (i = 0; types[i]; i++)
+                g_ptr_array_add (rules, g_strconcat ("m", types[i], NULL));
+              g_strfreev (types);
+            }
+          break;
+        case FILTER_RULE_CUSTOM:
+          g_ptr_array_add (rules, NULL);
+          g_strfreev ((gchar **) g_ptr_array_free (rules, FALSE));
+          return NULL;
+        }
+    }
+
+  g_ptr_array_add (rules, NULL);
+  return (gchar **) g_ptr_array_free (rules, FALSE);
 }
